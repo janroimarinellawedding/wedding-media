@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jan Roi & Marinella Wedding Memories</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+    h1 { font-family: 'Great Vibes', cursive; font-size: 3em; text-align: center; }
+    .post { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+    .post img, .post video { max-width: 100%; height: auto; }
+    .comment { margin-left: 20px; }
+    button { margin-left: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Jan Roi & Marinella Wedding</h1>
+
+  <div>
+    <input id="userName" placeholder="Your name">
+    <textarea id="postText" placeholder="Share a memory..."></textarea><br>
+    <input type="file" id="fileInput"><br>
+    <button onclick="createPost()">Post</button>
+  </div>
+
+  <h2>Memories</h2>
+  <div id="posts"></div>
+
+  <script>
+    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbzyZRhuYy49RWw6feAd5CoyIqPPJ1mpOnZA93Nlz5U9xe0c4GaRqZUF0eMQoYNWoMu6/exec";
+
+    async function fetchPosts() {
+      const res = await fetch(`${BACKEND_URL}?action=getPosts`);
+      const posts = await res.json();
+      displayPosts(posts);
+    }
+
+    function displayPosts(posts) {
+      const container = document.getElementById("posts");
+      container.innerHTML = "";
+      posts.reverse().forEach(post => {
+        const div = document.createElement("div");
+        div.className = "post";
+        div.innerHTML = `
+          <b>${post.UserName}</b> <i>${new Date(post.Timestamp).toLocaleString()}</i><br>
+          ${post.Text}<br>
+          ${post.FileUrl ? (post.FileUrl.endsWith(".mp4") ? `<video controls src="${post.FileUrl}"></video>` : `<img src="${post.FileUrl}">`) : ""}
+          <br>
+          <button onclick='toggleHeart("${post.Timestamp}")'>❤️ ${post.Hearts ? JSON.parse(post.Hearts).length : 0}</button>
+          <div id="comments-${post.Timestamp}">
+            ${post.Comments ? JSON.parse(post.Comments).map(c => `<div class="comment"><b>${c.user}</b>: ${c.text} <button onclick='heartComment("${post.Timestamp}", ${JSON.stringify(c)})'>❤️ ${c.hearts?.length||0}</button></div>`).join("") : ""}
+          </div>
+          <input id="commentInput-${post.Timestamp}" placeholder="Comment...">
+          <button onclick='addComment("${post.Timestamp}")'>Comment</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function createPost() {
+      const userName = document.getElementById("userName").value || "Anonymous";
+      const text = document.getElementById("postText").value;
+      const fileInput = document.getElementById("fileInput");
+      let fileUrl = "";
+
+      if(fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch(`${BACKEND_URL}?action=uploadFile&fileName=${file.name}`, {method: "POST", body: file});
+        fileUrl = await res.text();
+      }
+
+      const post = { userName, text, fileUrl, hearts: [], comments: [] };
+      await fetch(`${BACKEND_URL}?action=savePost`, {
+        method: "POST",
+        body: JSON.stringify(post)
+      });
+      document.getElementById("postText").value = "";
+      document.getElementById("fileInput").value = "";
+      fetchPosts();
+    }
+
+    async function toggleHeart(timestamp) {
+      const userName = document.getElementById("userName").value || "Anonymous";
+      await fetch(`${BACKEND_URL}?action=heartPost&timestamp=${timestamp}&userName=${userName}`);
+      fetchPosts();
+    }
+
+    async function addComment(timestamp) {
+      const input = document.getElementById(`commentInput-${timestamp}`);
+      const text = input.value;
+      if(!text) return;
+      const user = document.getElementById("userName").value || "Anonymous";
+      const comment = { user, text, hearts: [] };
+      await fetch(`${BACKEND_URL}?action=addComment&timestamp=${timestamp}`, {
+        method: "POST",
+        body: JSON.stringify(comment)
+      });
+      input.value = "";
+      fetchPosts();
+    }
+
+    async function heartComment(timestamp, comment) {
+      comment.hearts = comment.hearts || [];
+      const user = document.getElementById("userName").value || "Anonymous";
+      if(comment.hearts.includes(user)) comment.hearts = comment.hearts.filter(u => u!=user);
+      else comment.hearts.push(user);
+      await fetch(`${BACKEND_URL}?action=updateComment&timestamp=${timestamp}`, {
+        method: "POST",
+        body: JSON.stringify(comment)
+      });
+      fetchPosts();
+    }
+
+    fetchPosts();
+    setInterval(fetchPosts, 10000); // refresh every 10s
+  </script>
+</body>
+</html>
