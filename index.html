@@ -722,21 +722,34 @@
 
         // --- INITIALIZATION & Event Listeners ---
 
-        document.getElementById('show-signup').addEventListener('click', toggleAuthForms);
-        document.getElementById('show-login').addEventListener('click', toggleAuthForms);
-        document.getElementById('login-form-element').addEventListener('submit', handleLogin);
-        document.getElementById('signup-form-element').addEventListener('submit', handleSignup);
-        document.getElementById('logout-btn').addEventListener('click', handleLogout);
-        document.getElementById('upload-btn').addEventListener('click', openUploadModal);
-        document.getElementById('upload-cancel-btn').addEventListener('click', closeUploadModal);
-        document.getElementById('upload-form').addEventListener('submit', handleUpload);
-        document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
-        document.getElementById('edit-form').addEventListener('submit', handleEdit);
+// --- INITIALIZATION & Event Listeners ---
 
-        (async () => {
-            await fetchData();
-            showToast('App loaded. Please log in.');
-        })();
+// ADD THIS WRAPPER
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // All your existing listeners go inside this block:
+    document.getElementById('show-signup').addEventListener('click', toggleAuthForms);
+    document.getElementById('show-login').addEventListener('click', toggleAuthForms);
+    document.getElementById('login-form-element').addEventListener('submit', handleLogin);
+    document.getElementById('signup-form-element').addEventListener('submit', handleSignup);
+    document.getElementById('logout-btn').addEventListener('click', handleLogout);
+    
+    // THIS is the line that was failing:
+    document.getElementById('upload-btn').addEventListener('click', openUploadModal); 
+    
+    document.getElementById('upload-cancel-btn').addEventListener('click', closeUploadModal);
+    document.getElementById('upload-form').addEventListener('submit', handleUpload);
+    document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
+    document.getElementById('edit-form').addEventListener('submit', handleEdit);
+    
+    // Run the initial data fetch now that the DOM is ready
+    (async () => {
+        await fetchData();
+        showToast('App loaded. Please log in.');
+    })();
+
+}); 
+// END OF WRAPPER
     </script>
 </body>
 </html>
