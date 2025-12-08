@@ -172,32 +172,46 @@
          * Generic function to communicate with the Google Apps Script Web App.
          * For file uploads, use FormData for the body. For simple actions, use an empty body.
          */
-        async function apiCall(params, body = null, method = 'POST') {
-            const url = new URL(GAS_WEB_APP_URL);
-            
-            // Add all parameters to the URL query string
-            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
-            
-            const options = {
-                method: method,
-                mode: 'cors', // Essential for GitHub Pages to talk to GAS
-            };
-            
-            if (body) {
-                options.body = body; // FormData object for POST/file upload
-            } else if (method === 'POST') {
-                // For simple POST requests (signup, like/comment without files), send params as body for robustness
-                options.body = new URLSearchParams(params);
-            } else if (method === 'GET') {
-                options.method = 'GET';
-            }
+// --- in index.html ---
+/**
+ * Generic function to communicate with the Google Apps Script Web App.
+ */
+async function apiCall(params, body = null, method = 'POST') {
+    const url = new URL(GAS_WEB_APP_URL);
+    
+    const options = {
+        method: method,
+        mode: 'cors', // Essential for GitHub Pages to talk to GAS
+    };
+    
+    if (method === 'GET') {
+        // Only put parameters in the URL for GET requests (like fetchData)
+        Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+        options.method = 'GET';
+        
+    } else if (method === 'POST') {
+        options.method = 'POST';
 
-            const response = await fetch(url.toString(), options);
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
-            return response.json();
+        if (body instanceof FormData) {
+            // For file uploads, use the FormData body directly
+            options.body = body; 
+        } else {
+            // ⚠️ CRITICAL FIX FOR SIGNUP/LIKE/COMMENT ⚠️
+            // For simple POSTs, use URLSearchParams in the body and DO NOT use the URL query string.
+            options.body = new URLSearchParams(params); 
+            // We do NOT add params to the URL here.
         }
+    }
+
+    const response = await fetch(url.toString(), options);
+    
+    // The previous error was here due to the browser blocking the response object.
+    // If the CORS policy is FIXED, the fetch will succeed.
+    if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    return response.json();
+}
         
         // --- DATA FETCHING ---
         
