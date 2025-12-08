@@ -1,118 +1,742 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en" class="h-full">
 <head>
-  <title>Jan Roi & Marinella Wedding Memories</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; }
-    h1 { font-family: 'Great Vibes', cursive; font-size: 3em; text-align: center; }
-    .post { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
-    .post img, .post video { max-width: 100%; height: auto; }
-    .comment { margin-left: 20px; }
-    button { margin-left: 5px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jan Roi &amp; Marinella's Memory Lane</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Your original styles */
+        body { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .sage-green { background-color: #c4d4c0; }
+        .sage-green-dark { background-color: #a8baa4; }
+        .sage-green-light { background-color: #dae6d7; }
+        .cream { background-color: #faf8f3; }
+        .text-sage { color: #7a9175; }
+        .border-sage { border-color: #c4d4c0; }
+        .post-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .modal { backdrop-filter: blur(4px); }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .carousel-container { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+        .carousel-item { scroll-snap-align: center; flex-shrink: 0; width: 100%; }
+        .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .preview-item { position: relative; padding-bottom: 100%; background: #f3f4f6; border-radius: 8px; overflow: hidden; }
+        .preview-item img, .preview-item video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .remove-media { position: absolute; top: 4px; right: 4px; z-index: 10; }
+        .hidden { display: none; }
+    </style>
 </head>
-<body>
-  <h1>Jan Roi & Marinella Wedding</h1>
+<body class="h-full cream overflow-auto">
+    <div id="app-container" class="w-full h-full">
+        <div id="toast" class="hidden fixed top-4 left-4 right-4 z-50 bg-white border-2 border-sage rounded-lg shadow-lg p-4 toast mx-auto max-w-sm">
+            <p id="toast-message" class="text-sage font-medium text-center"></p>
+        </div>
+        
+        <div id="auth-screen" class="w-full min-h-full flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 border-2 border-sage">
+                <div class="text-center mb-6">
+                    <h1 id="wedding-title-auth" class="text-2xl font-bold text-sage mb-2">Jan Roi &amp; Marinella's Memory Lane</h1>
+                    <p id="welcome-message-auth" class="text-sm text-gray-600">Share your favorite moments from our special day</p>
+                </div>
+                <div id="login-form">
+                    <h2 class="text-xl font-semibold text-sage mb-4">Welcome Back</h2>
+                    <form id="login-form-element" class="space-y-3">
+                        <div><label for="login-username" class="block text-sm font-medium text-gray-700 mb-1">Username</label> <input type="text" id="login-username" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div>
+                        <div><label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label> <input type="password" id="login-password" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div><button type="submit" id="login-btn" class="w-full sage-green text-white py-3 rounded-lg font-semibold hover:bg-sage-green-dark transition"> Log In </button>
+                    </form>
+                    <p class="text-center mt-3 text-sm text-gray-600">Don't have an account? <button id="show-signup" class="text-sage font-semibold hover:underline">Sign Up</button></p>
+                </div>
+                <div id="signup-form" class="hidden">
+                    <h2 class="text-xl font-semibold text-sage mb-4">Create Account</h2>
+                    <form id="signup-form-element" class="space-y-3">
+                        <div><label for="signup-fullname" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label> <input type="text" id="signup-fullname" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div>
+                        <div><label for="signup-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label> <input type="email" id="signup-email" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div>
+                        <div><label for="signup-username" class="block text-sm font-medium text-gray-700 mb-1">Username</label> <input type="text" id="signup-username" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div>
+                        <div><label for="signup-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label> <input type="password" id="signup-password" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base">
+                        </div><button type="submit" id="signup-btn" class="w-full sage-green text-white py-3 rounded-lg font-semibold hover:bg-sage-green-dark transition"> Sign Up </button>
+                    </form>
+                    <p class="text-center mt-3 text-sm text-gray-600">Already have an account? <button id="show-login" class="text-sage font-semibold hover:underline">Log In</button></p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="feed-screen" class="hidden w-full min-h-full">
+            <header class="w-full sage-green border-b-2 border-sage-green-dark sticky top-0 z-40">
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <h1 id="wedding-title-header" class="text-lg font-bold text-white">Jan Roi &amp; Marinella</h1><button id="logout-btn" class="bg-white text-sage px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition flex items-center gap-2 text-sm"> <i class="fas fa-user-circle"></i> <span id="current-user-name">Account</span> </button>
+                </div>
+            </header>
+            
+            <div class="w-full px-4 py-4">
+                <button id="upload-btn" class="w-full sage-green text-white py-4 rounded-xl font-bold text-base hover:bg-sage-green-dark transition flex items-center justify-center gap-3 shadow-lg"> 
+                    <i class="fas fa-camera text-xl"></i> Upload Your Photo or Video 
+                </button>
+            </div>
+            
+            <div id="feed-container" class="w-full px-4 pb-8 space-y-4">
+                </div>
+        </div>
+        
+        <div id="upload-modal" class="hidden fixed inset-0 z-50 flex items-center justify-end flex-col p-0 modal" style="background-color: rgba(0,0,0,0.5);">
+            <div class="bg-white rounded-t-3xl shadow-2xl w-full max-h-[90%] overflow-y-auto max-w-lg">
+                <div class="sage-green p-4 rounded-t-3xl sticky top-0 z-10">
+                    <h2 class="text-xl font-bold text-white text-center">Share a Memory</h2>
+                </div>
+                <form id="upload-form" class="p-4 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Photos or Videos (Max 10)</label> 
+                        <input type="file" id="post-media-input" accept="image/*,video/*" multiple class="hidden"> 
+                        <button type="button" id="choose-media-btn" class="w-full px-4 py-3 border-2 border-dashed border-sage rounded-lg text-sage font-medium hover:bg-sage-green-light transition flex items-center justify-center gap-2"> 
+                            <i class="fas fa-images text-xl"></i> Choose from Gallery 
+                        </button>
+                        <p class="text-xs text-gray-500 mt-1">Select one or more photos/videos (max 10 total)</p>
+                    </div>
+                    
+                    <div id="media-preview-container" class="hidden">
+                        <p class="text-sm font-medium text-gray-700 mb-2">Selected Media (<span id="upload-media-count">0</span>)</p>
+                        <div id="media-preview" class="preview-grid"></div>
+                    </div>
+                    
+                    <div>
+                        <label for="post-caption" class="block text-sm font-medium text-gray-700 mb-2">Caption</label> 
+                        <textarea id="post-caption" rows="4" required placeholder="Share your thoughts about this moment..." class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base"></textarea>
+                    </div>
+                    
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" id="upload-submit-btn" class="flex-1 sage-green text-white py-3 rounded-lg font-semibold hover:bg-sage-green-dark transition"> Post </button> 
+                        <button type="button" id="upload-cancel-btn" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition"> Cancel </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-end flex-col p-0 modal" style="background-color: rgba(0,0,0,0.5);">
+            <div class="bg-white rounded-t-3xl shadow-2xl w-full max-h-[90%] overflow-y-auto max-w-lg">
+                <div class="sage-green p-4 rounded-t-3xl sticky top-0 z-10">
+                    <h2 class="text-xl font-bold text-white text-center">Edit Post</h2>
+                </div>
+                <form id="edit-form" class="p-4 space-y-4">
+                    <div id="edit-media-display">
+                        <p class="text-sm font-medium text-gray-700 mb-2">Current Media (Cannot edit media in this setup)</p>
+                    </div>
+                    
+                    <div>
+                        <label for="edit-caption" class="block text-sm font-medium text-gray-700 mb-2">Caption</label> 
+                        <textarea id="edit-caption" rows="4" required class="w-full px-3 py-2 border-2 border-sage rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green text-base"></textarea>
+                    </div>
+                    
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" id="edit-submit-btn" class="flex-1 sage-green text-white py-3 rounded-lg font-semibold hover:bg-sage-green-dark transition"> Save Changes </button> 
+                        <button type="button" id="edit-cancel-btn" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition"> Cancel </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ⚠️ 1. REPLACE THIS WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL (ends in /exec) ⚠️
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzKzGqvkYSxsM4Jz6ZahPSYsRfO8h2pkaHTKVM8YVE0OY5a2MibNGdnO2ULrcA0f2pb5Q/exec';
+        
+        // Global State
+        let allData = { users: [], posts: [], likes: [], comments: [] };
+        let currentUser = null;
+        let editingPost = null;
+        let selectedMediaFiles = []; // Array of File objects selected for a new post
+        
+        // --- UTILITIES ---
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
 
-  <div>
-    <input id="userName" placeholder="Your name">
-    <textarea id="postText" placeholder="Share a memory..."></textarea><br>
-    <input type="file" id="fileInput"><br>
-    <button onclick="createPost()">Post</button>
-  </div>
+        function toggleAuthForms() {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            loginForm.classList.toggle('hidden');
+            signupForm.classList.toggle('hidden');
+        }
+        
+        /**
+         * Generic function to communicate with the Google Apps Script Web App.
+         * For file uploads, use FormData for the body. For simple actions, use an empty body.
+         */
+        async function apiCall(params, body = null, method = 'POST') {
+            const url = new URL(GAS_WEB_APP_URL);
+            
+            // Add all parameters to the URL query string
+            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+            
+            const options = {
+                method: method,
+                mode: 'cors', // Essential for GitHub Pages to talk to GAS
+            };
+            
+            if (body) {
+                options.body = body; // FormData object for POST/file upload
+            } else if (method === 'POST') {
+                // For simple POST requests (signup, like/comment without files), send params as body for robustness
+                options.body = new URLSearchParams(params);
+            } else if (method === 'GET') {
+                options.method = 'GET';
+            }
 
-  <h2>Memories</h2>
-  <div id="posts"></div>
+            const response = await fetch(url.toString(), options);
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+        }
+        
+        // --- DATA FETCHING ---
+        
+        async function fetchData() {
+            try {
+                // This calls the doGet() function in the Apps Script
+                const result = await apiCall({ action: 'getAllData' }, null, 'GET'); 
+                
+                if (result.status === 'success' && result.data) {
+                    allData = result.data;
+                } else {
+                    console.error("Data fetch failed:", result.message);
+                    showToast('Failed to load data from Google Sheets.');
+                }
+            } catch (error) {
+                console.error("Network/Script error during data fetch:", error);
+                showToast('App communication error. Check your GAS URL.');
+            }
+        }
 
-  <script>
-    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbzyZRhuYy49RWw6feAd5CoyIqPPJ1mpOnZA93Nlz5U9xe0c4GaRqZUF0eMQoYNWoMu6/exec";
+        async function fetchDataAndRenderFeed() {
+            await fetchData();
+            if (currentUser) {
+                renderFeed();
+            }
+        }
+        
+        // --- AUTHENTICATION ---
 
-    async function fetchPosts() {
-      const res = await fetch(`${BACKEND_URL}?action=getPosts`);
-      const posts = await res.json();
-      displayPosts(posts);
-    }
+        async function handleLogin(e) {
+            e.preventDefault();
+            await fetchData(); 
 
-    function displayPosts(posts) {
-      const container = document.getElementById("posts");
-      container.innerHTML = "";
-      posts.reverse().forEach(post => {
-        const div = document.createElement("div");
-        div.className = "post";
-        div.innerHTML = `
-          <b>${post.UserName}</b> <i>${new Date(post.Timestamp).toLocaleString()}</i><br>
-          ${post.Text}<br>
-          ${post.FileUrl ? (post.FileUrl.endsWith(".mp4") ? `<video controls src="${post.FileUrl}"></video>` : `<img src="${post.FileUrl}">`) : ""}
-          <br>
-          <button onclick='toggleHeart("${post.Timestamp}")'>❤️ ${post.Hearts ? JSON.parse(post.Hearts).length : 0}</button>
-          <div id="comments-${post.Timestamp}">
-            ${post.Comments ? JSON.parse(post.Comments).map(c => `<div class="comment"><b>${c.user}</b>: ${c.text} <button onclick='heartComment("${post.Timestamp}", ${JSON.stringify(c)})'>❤️ ${c.hearts?.length||0}</button></div>`).join("") : ""}
-          </div>
-          <input id="commentInput-${post.Timestamp}" placeholder="Comment...">
-          <button onclick='addComment("${post.Timestamp}")'>Comment</button>
-        `;
-        container.appendChild(div);
-      });
-    }
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            const user = allData.users.find(d => d.username === username && d.password === password);
+            
+            if (user) {
+                // Ensure IDs are parsed as integers for accurate matching later
+                user.id = parseInt(user.id); 
+                currentUser = user;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('feed-screen').classList.remove('hidden');
+                document.getElementById('current-user-name').textContent = user.fullName.split(' ')[0];
+                renderFeed();
+                showToast(`Welcome back, ${user.fullName}!`);
+                setInterval(fetchDataAndRenderFeed, 10000); // Poll for new data every 10s
+            } else {
+                showToast('Invalid username or password.');
+            }
+        }
+        
+        async function handleSignup(e) {
+            e.preventDefault();
+            const btn = document.getElementById('signup-btn');
+            btn.disabled = true;
+            btn.textContent = 'Creating Account...';
 
-    async function createPost() {
-      const userName = document.getElementById("userName").value || "Anonymous";
-      const text = document.getElementById("postText").value;
-      const fileInput = document.getElementById("fileInput");
-      let fileUrl = "";
+            const params = {
+                action: 'signup',
+                fullName: document.getElementById('signup-fullname').value.trim(),
+                email: document.getElementById('signup-email').value.trim(),
+                username: document.getElementById('signup-username').value.trim(),
+                password: document.getElementById('signup-password').value
+            };
 
-      if(fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const formData = new FormData();
-        formData.append("file", file);
-        const res = await fetch(`${BACKEND_URL}?action=uploadFile&fileName=${file.name}`, {method: "POST", body: file});
-        fileUrl = await res.text();
-      }
+            try {
+                const result = await apiCall(params);
 
-      const post = { userName, text, fileUrl, hearts: [], comments: [] };
-      await fetch(`${BACKEND_URL}?action=savePost`, {
-        method: "POST",
-        body: JSON.stringify(post)
-      });
-      document.getElementById("postText").value = "";
-      document.getElementById("fileInput").value = "";
-      fetchPosts();
-    }
+                if (result.status === 'success') {
+                    showToast('Account created! Please log in.');
+                    // Add new user to local data to enable immediate login without full refresh
+                    result.user.id = parseInt(result.user.id);
+                    allData.users.push(result.user);
+                    toggleAuthForms();
+                    document.getElementById('signup-form-element').reset();
+                } else {
+                    showToast(result.message || 'Failed to create account.');
+                }
+            } catch (error) {
+                showToast('Network error during signup.');
+                console.error('Signup error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign Up';
+            }
+        }
 
-    async function toggleHeart(timestamp) {
-      const userName = document.getElementById("userName").value || "Anonymous";
-      await fetch(`${BACKEND_URL}?action=heartPost&timestamp=${timestamp}&userName=${userName}`);
-      fetchPosts();
-    }
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('feed-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-form-element').reset();
+            showToast('Logged out successfully');
+        }
 
-    async function addComment(timestamp) {
-      const input = document.getElementById(`commentInput-${timestamp}`);
-      const text = input.value;
-      if(!text) return;
-      const user = document.getElementById("userName").value || "Anonymous";
-      const comment = { user, text, hearts: [] };
-      await fetch(`${BACKEND_URL}?action=addComment&timestamp=${timestamp}`, {
-        method: "POST",
-        body: JSON.stringify(comment)
-      });
-      input.value = "";
-      fetchPosts();
-    }
+        // --- MEDIA SELECTION & PREVIEW ---
 
-    async function heartComment(timestamp, comment) {
-      comment.hearts = comment.hearts || [];
-      const user = document.getElementById("userName").value || "Anonymous";
-      if(comment.hearts.includes(user)) comment.hearts = comment.hearts.filter(u => u!=user);
-      else comment.hearts.push(user);
-      await fetch(`${BACKEND_URL}?action=updateComment&timestamp=${timestamp}`, {
-        method: "POST",
-        body: JSON.stringify(comment)
-      });
-      fetchPosts();
-    }
+        document.getElementById('choose-media-btn').addEventListener('click', () => {
+            document.getElementById('post-media-input').click();
+        });
 
-    fetchPosts();
-    setInterval(fetchPosts, 10000); // refresh every 10s
-  </script>
+        document.getElementById('post-media-input').addEventListener('change', (e) => {
+            const newFiles = Array.from(e.target.files);
+            // Concatenate existing and new files, limiting to a max of 10
+            selectedMediaFiles = [...selectedMediaFiles, ...newFiles].slice(0, 10);
+            renderMediaPreview();
+            e.target.value = ''; // Clear input for next selection
+        });
+
+        function renderMediaPreview() {
+            const container = document.getElementById('media-preview');
+            const previewContainer = document.getElementById('media-preview-container');
+            const countEl = document.getElementById('upload-media-count');
+
+            countEl.textContent = selectedMediaFiles.length;
+
+            if (selectedMediaFiles.length > 0) {
+                previewContainer.classList.remove('hidden');
+                
+                container.innerHTML = selectedMediaFiles.map((file, index) => {
+                    const isVideo = file.type.startsWith('video/');
+                    // Create a temporary local URL for previewing the file object
+                    const url = URL.createObjectURL(file);
+                    return `
+                        <div class="preview-item">
+                            ${isVideo ? 
+                                `<video src="${url}" muted class class="w-full h-full object-cover"></video>` :
+                                `<img src="${url}" alt="Preview ${index + 1}" class="w-full h-full object-cover">`
+                            }
+                            <button type="button" onclick="removeMedia(${index})" class="remove-media bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center">
+                                <i class="fas fa-times text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                previewContainer.classList.add('hidden');
+            }
+        }
+
+        function removeMedia(index) {
+            // Revoke object URL to free up memory (good practice)
+            if (selectedMediaFiles[index] && selectedMediaFiles[index].previewUrl) {
+                URL.revokeObjectURL(selectedMediaFiles[index].previewUrl);
+            }
+            selectedMediaFiles.splice(index, 1);
+            renderMediaPreview();
+        }
+
+        // --- POST UPLOAD (Uses FormData for GAS) ---
+
+        async function handleUpload(e) {
+            e.preventDefault();
+            
+            if (selectedMediaFiles.length === 0) {
+                showToast('Please select at least one photo or video');
+                return;
+            }
+
+            const btn = document.getElementById('upload-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            
+            const caption = document.getElementById('post-caption').value.trim();
+            const formData = new FormData();
+            
+            // 1. Append metadata
+            formData.append('action', 'uploadPost');
+            formData.append('postCaption', caption);
+            formData.append('postAuthor', currentUser.fullName);
+            formData.append('postAuthorId', currentUser.id);
+
+            // 2. Append multiple files with the name 'mediaFile'
+            selectedMediaFiles.forEach(file => {
+                // The field name MUST match the server-side expectation (e.parameter.mediaFile)
+                formData.append('mediaFile', file, file.name); 
+            });
+
+            try {
+                // This calls the doPost(e) function in the Apps Script with FormData
+                const result = await apiCall({ action: 'uploadPost' }, formData);
+
+                if (result.status === 'success') {
+                    closeUploadModal();
+                    showToast('Post and media uploaded successfully to Drive!');
+                    // Fetch and re-render the feed to show the new post
+                    await fetchDataAndRenderFeed();
+                } else {
+                    throw new Error(result.message || 'Server error during upload.');
+                }
+            } catch (error) {
+                showToast(`Failed to upload: ${error.message}`);
+                console.error('Upload Error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Post';
+            }
+        }
+        
+        // --- CRUD ACTIONS (Modified to use apiCall) ---
+
+        function openEditModal(post) {
+            editingPost = post;
+            document.getElementById('edit-caption').value = post.postCaption;
+            
+            let mediaItems = [];
+            try {
+                mediaItems = JSON.parse(post.postMediaUrls);
+            } catch {
+                mediaItems = [];
+            }
+
+            const mediaDisplay = document.getElementById('edit-media-display');
+            mediaDisplay.innerHTML = `
+                <p class="text-sm font-medium text-gray-700 mb-2">Current Media (${mediaItems.length})</p>
+                <div class="preview-grid mb-4">
+                    ${mediaItems.map((media, index) => {
+                        const isVideo = media.type && media.type.startsWith('video');
+                        return `
+                            <div class="preview-item">
+                                ${isVideo ? 
+                                    `<video src="${media.url}" muted class="w-full h-full object-cover"></video>` :
+                                    `<img src="${media.url}" alt="Post media ${index + 1}" class="w-full h-full object-cover">`
+                                }
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+                <p class="text-xs text-red-500">Note: Editing media files is disabled in this setup.</p>
+            `;
+            
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+            document.getElementById('edit-form').reset();
+            editingPost = null;
+        }
+
+        async function handleEdit(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('edit-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const caption = document.getElementById('edit-caption').value.trim();
+            const postId = editingPost.id;
+
+            try {
+                const result = await apiCall({
+                    action: 'editPost',
+                    postId: postId,
+                    postCaption: caption,
+                });
+                
+                if (result.status === 'success') {
+                    await fetchDataAndRenderFeed();
+                    closeEditModal();
+                    showToast('Post updated successfully!');
+                } else {
+                    throw new Error(result.message || 'Server error updating post');
+                }
+            } catch (error) {
+                showToast('Failed to update post');
+                console.error('Post update error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Changes';
+            }
+        }
+
+        async function handleDelete(post) {
+            const deleteConfirm = document.querySelector(`[data-delete-confirm="${post.id}"]`);
+            
+            if (deleteConfirm) {
+                deleteConfirm.disabled = true;
+                deleteConfirm.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                try {
+                    const result = await apiCall({
+                        action: 'deletePost',
+                        postId: post.id,
+                    });
+
+                    if (result.status === 'success') {
+                        await fetchDataAndRenderFeed();
+                        showToast('Post deleted successfully!');
+                    } else {
+                        throw new Error(result.message || 'Server error deleting post');
+                    }
+                } catch (error) {
+                    showToast('Failed to delete post');
+                    console.error('Post delete error:', error);
+                    deleteConfirm.disabled = false;
+                    deleteConfirm.textContent = 'Yes, Delete';
+                }
+            } else {
+                // Show confirmation buttons
+                const deleteBtn = document.querySelector(`[data-delete-id="${post.id}"]`);
+                deleteBtn.innerHTML = `
+                    <button data-delete-confirm="${post.id}" onclick="handleDelete(allData.posts.find(d => d.id === ${post.id}))" class="bg-red-500 text-white px-3 py-1 rounded text-xs mr-1">
+                        Yes, Delete
+                    </button>
+                    <button onclick="cancelDelete(${post.id})" class="bg-gray-300 text-gray-700 px-3 py-1 rounded text-xs">
+                        Cancel
+                    </button>
+                `;
+            }
+        }
+
+        function cancelDelete(postId) {
+            const deleteBtn = document.querySelector(`[data-delete-id="${postId}"]`);
+            deleteBtn.innerHTML = `
+                <button onclick="handleDelete(allData.posts.find(d => d.id === ${postId}))" class="text-red-500 hover:text-red-700 p-2">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+        }
+
+        async function handleLike(post) {
+            try {
+                await apiCall({
+                    action: 'toggleLike',
+                    postId: post.id,
+                    userId: currentUser.id,
+                });
+                await fetchDataAndRenderFeed();
+            } catch (error) {
+                showToast('Failed to toggle like status.');
+                console.error('Like error:', error);
+            }
+        }
+
+        async function handleComment(e, post) {
+            e.preventDefault();
+            const form = e.target;
+            const input = form.querySelector('input');
+            const commentText = input.value.trim();
+            
+            if (!commentText) return;
+
+            const btn = form.querySelector('button');
+            btn.disabled = true;
+            btn.textContent = 'Posting...';
+
+            try {
+                const result = await apiCall({
+                    action: 'postComment',
+                    commentContent: commentText,
+                    commentAuthor: currentUser.fullName,
+                    commentPostId: post.id,
+                });
+
+                if (result.status === 'success') {
+                    await fetchDataAndRenderFeed();
+                    input.value = '';
+                } else {
+                    throw new Error(result.message || 'Server error saving comment');
+                }
+            } catch (error) {
+                showToast('Failed to post comment');
+                console.error('Comment error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Post';
+            }
+        }
+        
+        // --- RENDERING ---
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            const posts = allData.posts.sort((a, b) => 
+                new Date(b.postTimestamp) - new Date(a.postTimestamp)
+            );
+
+            if (posts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16">
+                        <i class="fas fa-camera text-6xl text-sage mb-4"></i>
+                        <p class="text-lg text-gray-600">No memories shared yet</p>
+                        <p class="text-sm text-gray-500 mt-2">Be the first to share a special moment!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = posts.map(post => {
+                // Ensure IDs are treated as integers for correct filtering/matching
+                post.id = parseInt(post.id);
+                post.postAuthorId = parseInt(post.postAuthorId);
+                
+                const likes = allData.likes.filter(d => parseInt(d.likePostId) === post.id);
+                const comments = allData.comments.filter(d => parseInt(d.commentPostId) === post.id);
+                const isLiked = likes.some(l => parseInt(l.likeUserId) === currentUser.id);
+                const isOwner = post.postAuthorId === currentUser.id;
+                const timestamp = new Date(post.postTimestamp);
+                const timeAgo = getTimeAgo(timestamp);
+
+                let mediaItems = [];
+                try {
+                    // Parse the JSON string from the Sheet
+                    mediaItems = JSON.parse(post.postMediaUrls); 
+                } catch {
+                    mediaItems = [];
+                }
+
+                // Function to generate the carousel content
+                const renderCarousel = (items, postId) => {
+                    if (items.length === 0) return '';
+                    return `
+                        <div class="relative bg-black">
+                            <div class="carousel-container flex overflow-x-auto snap-x" id="carousel-${postId}">
+                                ${items.map((media, index) => {
+                                    const isVideo = media.type && media.type.startsWith('video');
+                                    // The media.url is the Google Drive share link returned by the Apps Script
+                                    return `
+                                        <div class="carousel-item w-full" style="aspect-ratio: 1/1;">
+                                            ${isVideo ? 
+                                                `<video src="${media.url}" controls class="w-full h-full object-contain" playsinline></video>` :
+                                                `<img src="${media.url}" alt="Post media ${index + 1}" class="w-full h-full object-contain">`
+                                            }
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            ${items.length > 1 ? `
+                                <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1">
+                                    ${items.map((_, index) => `
+                                        <div class="w-1.5 h-1.5 rounded-full bg-white opacity-50"></div> 
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                };
+
+                return `
+                    <div class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-sage-green-light">
+                        <div class="p-3 flex items-center justify-between border-b border-sage-green-light">
+                            <div class="flex items-center gap-2">
+                                <div class="w-10 h-10 sage-green rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                    ${post.postAuthor.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-gray-800">${post.postAuthor}</p>
+                                    <p class="text-xs text-gray-500">${timeAgo}</p>
+                                </div>
+                            </div>
+                            ${isOwner ? `
+                                <div class="flex gap-2">
+                                    <button onclick="openEditModal(allData.posts.find(d => d.id === ${post.id}))" class="text-sage hover:text-sage-green-dark p-2">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <div data-delete-id="${post.id}">
+                                        <button onclick="handleDelete(allData.posts.find(d => d.id === ${post.id}))" class="text-red-500 hover:text-red-700 p-2">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="px-3 py-2">
+                            <p class="text-sm text-gray-800">${post.postCaption}</p>
+                        </div>
+
+                        ${renderCarousel(mediaItems, post.id)}
+
+                        <div class="p-3">
+                            <div class="flex items-center gap-4 mb-2">
+                                <button onclick="handleLike(allData.posts.find(d => d.id === ${post.id}))" class="text-2xl ${isLiked ? 'text-red-500' : 'text-gray-400'} active:scale-110 transition">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                                <button class="text-2xl text-gray-400 active:text-sage transition">
+                                    <i class="fas fa-comment"></i>
+                                </button>
+                            </div>
+
+                            <p class="font-semibold text-sm text-gray-800 mb-2">${likes.length} ${likes.length === 1 ? 'like' : 'likes'}</p>
+
+                            ${comments.length > 0 ? `
+                                <div class="space-y-1 mb-2">
+                                    ${comments.sort((a, b) => new Date(a.commentTimestamp) - new Date(b.commentTimestamp)).slice(0, 2).map(comment => `
+                                        <p class="text-sm text-gray-700">
+                                            <span class="font-semibold">${comment.commentAuthor}</span> ${comment.commentContent}
+                                        </p>
+                                    `).join('')}
+                                    ${comments.length > 2 ? `
+                                        <p class="text-xs text-gray-500">View all ${comments.length} comments</p>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+
+                            <form onsubmit="handleComment(event, allData.posts.find(d => d.id === ${post.id}))" class="flex gap-2 pt-2 border-t border-sage-green-light">
+                                <input type="text" placeholder="Add a comment..." required class="flex-1 px-2 py-1 border border-sage rounded-lg focus:outline-none focus:ring-1 focus:ring-sage-green text-sm">
+                                <button type="submit" class="sage-green text-white px-3 py-1 rounded-lg font-semibold hover:bg-sage-green-dark transition text-sm">
+                                    Post
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            if (days < 7) return `${days}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        // --- INITIALIZATION & Event Listeners ---
+
+        document.getElementById('show-signup').addEventListener('click', toggleAuthForms);
+        document.getElementById('show-login').addEventListener('click', toggleAuthForms);
+        document.getElementById('login-form-element').addEventListener('submit', handleLogin);
+        document.getElementById('signup-form-element').addEventListener('submit', handleSignup);
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+        document.getElementById('upload-btn').addEventListener('click', openUploadModal);
+        document.getElementById('upload-cancel-btn').addEventListener('click', closeUploadModal);
+        document.getElementById('upload-form').addEventListener('submit', handleUpload);
+        document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
+        document.getElementById('edit-form').addEventListener('submit', handleEdit);
+
+        (async () => {
+            await fetchData();
+            showToast('App loaded. Please log in.');
+        })();
+    </script>
 </body>
 </html>
